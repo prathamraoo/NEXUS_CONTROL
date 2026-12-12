@@ -6,25 +6,26 @@
 // tree, read text, and verify that the values of widget properties are correct.
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:nexus_control/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('dashboard shows the saved badge profile and controls', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    await tester.pumpWidget(const NexusApp());
+    await tester.pumpAndSettle();
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('NEXUS SMART BADGE'), findsOneWidget);
+    expect(find.text('Good to see you, Pratham.'), findsOneWidget);
+    expect(find.text('DEMO BUILD'), findsOneWidget);
+    expect(find.text('85%'), findsOneWidget);
+    expect(find.text('70%'), findsOneWidget);
+    await tester.tap(find.text('Display Studio'));
+    await tester.pumpAndSettle();
+    expect(find.text('COLOUR THEMES'), findsOneWidget);
   });
 }

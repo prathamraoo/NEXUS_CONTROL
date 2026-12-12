@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -152,12 +151,9 @@ class _NexusAppState extends State<NexusApp> {
   }
 
   void showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: panel2,
-      ),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message), backgroundColor: panel2));
   }
 
   void navigate(int index) {
@@ -172,10 +168,7 @@ class _NexusAppState extends State<NexusApp> {
       theme: ThemeData(
         brightness: Brightness.dark,
         scaffoldBackgroundColor: bg,
-        colorScheme: ColorScheme.dark(
-          primary: themeColor,
-          surface: panel,
-        ),
+        colorScheme: ColorScheme.dark(primary: themeColor, surface: panel),
         fontFamily: 'Arial',
         sliderTheme: SliderThemeData(
           activeTrackColor: themeColor,
@@ -289,13 +282,18 @@ class _NexusAppState extends State<NexusApp> {
                         size: 19,
                       ),
                       const SizedBox(width: 12),
-                      Text(
-                        items[i].$1,
-                        style: TextStyle(
-                          color: selected ? Colors.white : muted,
-                          fontWeight:
-                              selected ? FontWeight.bold : FontWeight.normal,
-                          fontSize: 12,
+                      Expanded(
+                        child: Text(
+                          items[i].$1,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: selected ? Colors.white : muted,
+                            fontWeight: selected
+                                ? FontWeight.bold
+                                : FontWeight.normal,
+                            fontSize: 12,
+                          ),
                         ),
                       ),
                     ],
@@ -430,11 +428,7 @@ class _NexusAppState extends State<NexusApp> {
             ),
             Text(
               'CONTROL',
-              style: TextStyle(
-                fontSize: 8,
-                color: muted,
-                letterSpacing: 3,
-              ),
+              style: TextStyle(fontSize: 8, color: muted, letterSpacing: 3),
             ),
           ],
         ),
@@ -455,11 +449,7 @@ class _NexusAppState extends State<NexusApp> {
         children: [
           const Text(
             'YOUR DEVICE',
-            style: TextStyle(
-              fontSize: 9,
-              color: muted,
-              letterSpacing: 1.5,
-            ),
+            style: TextStyle(fontSize: 9, color: muted, letterSpacing: 1.5),
           ),
           const SizedBox(height: 10),
           Row(
@@ -467,10 +457,7 @@ class _NexusAppState extends State<NexusApp> {
               Icon(Icons.memory, color: themeColor),
               const SizedBox(width: 9),
               const Expanded(
-                child: Text(
-                  'NEXUS BADGE',
-                  style: TextStyle(fontSize: 10),
-                ),
+                child: Text('NEXUS BADGE', style: TextStyle(fontSize: 10)),
               ),
             ],
           ),
@@ -488,35 +475,56 @@ class _NexusAppState extends State<NexusApp> {
   }
 
   Widget dashboardPage() {
+    final trimmedName = name.trim();
+    final firstName = trimmedName.isEmpty
+        ? 'there'
+        : trimmedName.split(RegExp(r'\s+')).first;
+
     return content(
       children: [
         Row(
           children: [
             Expanded(
-              child: Text(
-                'Welcome back, $name.',
-                style: const TextStyle(
-                  fontSize: 25,
-                  fontWeight: FontWeight.bold,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'NEXUS / CONTROL ROOM',
+                    style: TextStyle(
+                      color: themeColor,
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1.8,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Good to see you, $firstName.',
+                    style: const TextStyle(
+                      fontSize: 25,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  const Text(
+                    'Your badge, tuned to you.',
+                    style: TextStyle(color: muted, fontSize: 12),
+                  ),
+                ],
               ),
             ),
-            Icon(Icons.waving_hand_outlined, color: themeColor),
+            const SizedBox(width: 14),
+            avatarWidget(48),
           ],
         ),
-        const SizedBox(height: 7),
-        const Text(
-          'Your engineering workspace is ready.',
-          style: TextStyle(color: muted, fontSize: 12),
-        ),
-        const SizedBox(height: 25),
+        const SizedBox(height: 24),
         deviceHero(),
-        const SizedBox(height: 22),
-        sectionTitle('SYSTEM OVERVIEW', 'Live configuration'),
+        const SizedBox(height: 26),
+        sectionTitle('YOUR SETUP', 'Current badge preferences'),
         const SizedBox(height: 13),
         LayoutBuilder(
           builder: (context, constraints) {
-            final columns = constraints.maxWidth > 650 ? 3 : 2;
+            final columns = constraints.maxWidth >= 560 ? 3 : 2;
             return GridView.count(
               crossAxisCount: columns,
               shrinkWrap: true,
@@ -525,17 +533,23 @@ class _NexusAppState extends State<NexusApp> {
               mainAxisSpacing: 12,
               childAspectRatio: 1.65,
               children: [
-                statCard('Brightness', '${brightness.round()}%',
-                    Icons.brightness_6_outlined),
-                statCard('Volume', '${volume.round()}%',
-                    Icons.volume_up_outlined),
+                statCard(
+                  'Brightness',
+                  '${brightness.round()}%',
+                  Icons.brightness_6_outlined,
+                ),
+                statCard(
+                  'Volume',
+                  '${volume.round()}%',
+                  Icons.volume_up_outlined,
+                ),
                 statCard('Theme', themeName, Icons.palette_outlined),
               ],
             );
           },
         ),
-        const SizedBox(height: 25),
-        sectionTitle('QUICK ACCESS', 'Manage your badge'),
+        const SizedBox(height: 26),
+        sectionTitle('GO DIRECT', 'Jump to a control'),
         const SizedBox(height: 13),
         Row(
           children: [
@@ -556,102 +570,187 @@ class _NexusAppState extends State<NexusApp> {
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: quickButton(
-                'Audio',
-                Icons.graphic_eq,
-                () => navigate(3),
-              ),
+              child: quickButton('Audio', Icons.graphic_eq, () => navigate(3)),
             ),
           ],
         ),
         const SizedBox(height: 20),
         infoCard(
           Icons.info_outline,
-          'Hardware connection',
-          'The dashboard currently runs in demo mode. Bluetooth control will be enabled after connecting and testing the ESP32-S3 badge.',
+          'Prototype status',
+          'Your profile and preferences work now. Bluetooth control is planned for a future ESP32-S3 badge integration.',
         ),
       ],
     );
   }
 
   Widget deviceHero() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(22),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        gradient: LinearGradient(
-          colors: [
-            themeColor.withOpacity(0.22),
-            const Color(0xFF17243A),
-            panel,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxWidth < 620;
+        final intro = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'YOUR WORK.\nYOUR IDENTITY.',
+              style: TextStyle(
+                fontSize: 27,
+                fontWeight: FontWeight.w900,
+                height: 1.2,
+              ),
+            ),
+            const SizedBox(height: 10),
+            const Text(
+              'Shape the profile and display of your NEXUS Smart Badge.',
+              style: TextStyle(color: muted, fontSize: 12, height: 1.5),
+            ),
+            const SizedBox(height: 20),
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                FilledButton.icon(
+                  onPressed: () => navigate(1),
+                  icon: const Icon(Icons.edit_outlined, size: 16),
+                  label: const Text('EDIT IDENTITY'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: themeColor,
+                    foregroundColor: bg,
+                  ),
+                ),
+                OutlinedButton.icon(
+                  onPressed: () => showMessage(
+                    'Bluetooth pairing is not available in this prototype.',
+                  ),
+                  icon: const Icon(Icons.bluetooth_searching, size: 16),
+                  label: const Text('PAIR BADGE'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: themeColor,
+                    side: BorderSide(color: themeColor.withValues(alpha: 0.55)),
+                  ),
+                ),
+              ],
+            ),
           ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        border: Border.all(color: themeColor.withOpacity(0.3)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+        );
+
+        final preview = Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: const Color(0xFF080D14),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: themeColor.withValues(alpha: 0.45)),
+          ),
+          child: Column(
             children: [
-              Icon(Icons.memory_rounded, color: themeColor, size: 24),
-              const SizedBox(width: 9),
-              const Text(
-                'NEXUS SMART BADGE',
+              Row(
+                children: [
+                  Icon(Icons.memory_rounded, color: themeColor, size: 16),
+                  const SizedBox(width: 7),
+                  const Text(
+                    'NEXUS',
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1.8,
+                    ),
+                  ),
+                  const Spacer(),
+                  Icon(
+                    connected ? Icons.bluetooth_connected : Icons.bluetooth,
+                    color: connected ? themeColor : muted,
+                    size: 15,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 18),
+              avatarWidget(58),
+              const SizedBox(height: 11),
+              Text(
+                name.trim().isEmpty ? 'YOUR NAME' : name.trim().toUpperCase(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
                 style: TextStyle(
+                  color: themeColor,
                   fontSize: 12,
-                  letterSpacing: 1.5,
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              const Spacer(),
-              badge('PROTOTYPE'),
+              const SizedBox(height: 5),
+              Text(
+                role.trim().isEmpty ? 'ENGINEER' : role.trim().toUpperCase(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: muted, fontSize: 9),
+              ),
+              const SizedBox(height: 17),
+              Container(
+                height: 3,
+                width: 70,
+                decoration: BoxDecoration(
+                  color: themeColor,
+                  borderRadius: BorderRadius.circular(3),
+                ),
+              ),
             ],
           ),
-          const SizedBox(height: 27),
-          const Text(
-            'YOUR ENGINEERING.\nYOUR IDENTITY.',
-            style: TextStyle(
-              fontSize: 25,
-              fontWeight: FontWeight.w900,
-              height: 1.25,
+        );
+
+        return Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(22),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            gradient: LinearGradient(
+              colors: [
+                themeColor.withValues(alpha: 0.2),
+                const Color(0xFF17243A),
+                panel,
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
             ),
+            border: Border.all(color: themeColor.withValues(alpha: 0.32)),
           ),
-          const SizedBox(height: 10),
-          const Text(
-            'A connected wearable engineering companion.',
-            style: TextStyle(color: muted, fontSize: 12),
-          ),
-          const SizedBox(height: 25),
-          Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () => showMessage(
-                    'Bluetooth pairing will be implemented with the ESP32 hardware.',
+              Row(
+                children: [
+                  Icon(Icons.memory_rounded, color: themeColor, size: 22),
+                  const SizedBox(width: 9),
+                  const Expanded(
+                    child: Text(
+                      'NEXUS SMART BADGE',
+                      style: TextStyle(
+                        fontSize: 11,
+                        letterSpacing: 1.3,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
-                  icon: const Icon(Icons.bluetooth_searching, size: 16),
-                  label: const Text('PAIR DEVICE'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: themeColor,
-                    side: BorderSide(color: themeColor),
-                  ),
-                ),
+                  badge(connected ? 'CONNECTED' : 'DEMO BUILD'),
+                ],
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () => navigate(1),
-                  icon: const Icon(Icons.edit_outlined, size: 16),
-                  label: const Text('EDIT PROFILE'),
+              const SizedBox(height: 24),
+              if (compact) ...[
+                intro,
+                const SizedBox(height: 22),
+                SizedBox(width: double.infinity, child: preview),
+              ] else
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(child: intro),
+                    const SizedBox(width: 28),
+                    SizedBox(width: 220, child: preview),
+                  ],
                 ),
-              ),
             ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -782,12 +881,12 @@ class _NexusAppState extends State<NexusApp> {
           final color = theme == 'Cyber Green'
               ? const Color(0xFF39D5C8)
               : theme == 'Electric Blue'
-                  ? const Color(0xFF6C8CFF)
-                  : theme == 'Purple'
-                      ? const Color(0xFFB879FF)
-                      : theme == 'Sunset'
-                          ? const Color(0xFFFFA45C)
-                          : const Color(0xFFFF668A);
+              ? const Color(0xFF6C8CFF)
+              : theme == 'Purple'
+              ? const Color(0xFFB879FF)
+              : theme == 'Sunset'
+              ? const Color(0xFFFFA45C)
+              : const Color(0xFFFF668A);
 
           return Padding(
             padding: const EdgeInsets.only(bottom: 10),
@@ -805,14 +904,10 @@ class _NexusAppState extends State<NexusApp> {
                 ),
                 child: Row(
                   children: [
-                    CircleAvatar(
-                      radius: 10,
-                      backgroundColor: color,
-                    ),
+                    CircleAvatar(radius: 10, backgroundColor: color),
                     const SizedBox(width: 13),
                     Expanded(child: Text(theme)),
-                    if (selected)
-                      Icon(Icons.check_circle, color: color),
+                    if (selected) Icon(Icons.check_circle, color: color),
                   ],
                 ),
               ),
@@ -827,10 +922,7 @@ class _NexusAppState extends State<NexusApp> {
           max: 100,
           onChanged: (v) => update(() => brightness = v),
         ),
-        Text(
-          '${brightness.round()}%',
-          style: TextStyle(color: themeColor),
-        ),
+        Text('${brightness.round()}%', style: TextStyle(color: themeColor)),
         infoCard(
           Icons.lightbulb_outline,
           'Display settings',
@@ -850,10 +942,7 @@ class _NexusAppState extends State<NexusApp> {
           borderRadius: BorderRadius.circular(22),
           border: Border.all(color: themeColor.withOpacity(0.7), width: 2),
           boxShadow: [
-            BoxShadow(
-              color: themeColor.withOpacity(0.12),
-              blurRadius: 25,
-            ),
+            BoxShadow(color: themeColor.withOpacity(0.12), blurRadius: 25),
           ],
         ),
         child: Column(
@@ -1149,10 +1238,7 @@ class _NexusAppState extends State<NexusApp> {
           ),
         ),
         const SizedBox(height: 5),
-        Text(
-          subtitle,
-          style: const TextStyle(color: muted, fontSize: 11),
-        ),
+        Text(subtitle, style: const TextStyle(color: muted, fontSize: 11)),
       ],
     );
   }
@@ -1312,11 +1398,7 @@ class _NexusAppState extends State<NexusApp> {
               ],
             ),
           ),
-          Switch(
-            value: value,
-            activeColor: themeColor,
-            onChanged: onChanged,
-          ),
+          Switch(value: value, activeColor: themeColor, onChanged: onChanged),
         ],
       ),
     );
